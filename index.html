@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SecondSense – See Beyond Sight</title>
+<meta name="claude:search" content="SecondSense is an assistive web app for blind and low-vision people. It uses the phone camera for on-device object detection, then gives spoken descriptions and vibration alerts, with voice commands, accessibility settings and a labelled simulated demo mode. Dark navy and cyan futuristic design. Similar to Seeing AI or Be My Eyes.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#050b1f">
+<style>
+:root{color-scheme:dark;--bg:#050b1f;--bg2:#0b1736;--card:#0f1e45;--tx:#f2f7ff;--mut:#a9bbe0;--acc:#22d3ee;--acc2:#2563eb;--ok:#34d399;--warn:#fbbf24;--bd:#1e3a8a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}}
+:root[data-theme="dark"]{color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);font-size:17px}
+html.large{font-size:22px}
+html.hc{--bg:#000;--bg2:#000;--card:#000;--tx:#fff;--mut:#fff;--acc:#00ffff;--bd:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,var(--bg2),var(--bg));background-color:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;min-height:100vh}
+a,button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.wrap{max-width:1000px;margin:0 auto;padding:1rem}
+nav{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.6rem 0}
+.logo{display:flex;align-items:center;gap:.5rem;font-weight:800;font-size:1.2rem;letter-spacing:.3px}
+.logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acc2),var(--acc));display:grid;place-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:2px solid var(--bd);background:var(--card);border-radius:999px;padding:.8rem 1.4rem;font-weight:700;cursor:pointer;min-height:52px;transition:transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px -8px var(--acc)}
+.btn.pri{background:linear-gradient(135deg,var(--acc2),var(--acc));border-color:transparent;color:#021024}
+.btn.danger{background:#7f1d1d;border-color:#ef4444}
+.btn.big{font-size:1.3rem;min-height:72px;width:100%}
+svg{width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hero{text-align:center;padding:3rem 0 2rem;animation:up .8s both}
+.hero h1{font-size:clamp(2rem,7vw,3.6rem);line-height:1.1;margin:.8rem 0;background:linear-gradient(90deg,#fff,var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+html.hc .hero h1{color:#fff;background:none}
+.tag{color:var(--acc);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:.85rem}
+.hero p{max-width:620px;margin:0 auto 1.5rem;color:var(--mut)}
+.row{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:1.5rem 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:1.2rem}
+.card h3{margin:.5rem 0 .3rem}.card p{margin:0;color:var(--mut)}
+.card svg{width:2rem;height:2rem;color:var(--acc)}
+h2{margin:2rem 0 .5rem}
+ol{padding-left:1.2rem}ol li{margin:.4rem 0}
+.privacy{border-color:var(--acc);text-align:center}
+footer{text-align:center;color:var(--mut);padding:2rem 0;font-size:.9rem}
+.view{display:none}.view.on{display:block;animation:up .5s both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.cam{position:relative;border-radius:20px;overflow:hidden;background:#000;aspect-ratio:4/3;border:2px solid var(--bd);display:grid;place-items:center}
+.cam video{width:100%;height:100%;object-fit:fill}
+.cam .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:1rem;color:var(--mut)}
+.sim{position:absolute;top:8px;left:8px;background:var(--warn);color:#000;font-weight:800;padding:.2rem .7rem;border-radius:999px;font-size:.85rem}
+.box{position:absolute;border:3px solid var(--acc);border-radius:6px;color:#021024;font-size:.75rem;font-weight:700}
+.box span{background:var(--acc);padding:0 4px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:1rem 0}
+.pill{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:.6rem .8rem;display:flex;gap:.5rem;align-items:center}
+.pill b{display:block;font-size:.8rem;color:var(--mut);font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:#64748b}.dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}.dot.off{background:var(--warn)}
+#log{max-height:150px;overflow:auto;margin:0;padding-left:1.1rem;color:var(--mut)}
+.live{font-size:1.3rem;font-weight:700;min-height:2.6em;padding:.8rem;border-radius:14px;border:1px dashed var(--acc);margin:.8rem 0}
+.set{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.9rem 0;border-bottom:1px solid var(--bd)}
+.set input[type=checkbox]{width:28px;height:28px;accent-color:var(--acc)}
+.set select,.set input[type=range]{min-width:140px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:.4rem}
+.note{font-size:.85rem;color:var(--mut);border-left:3px solid var(--warn);padding-left:.8rem;margin:1rem 0}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<a class="sr" href="#main" style="left:0" onfocus="this.style.position='static'">Skip to content</a>
+<div class="wrap">
+<nav aria-label="Main">
+ <div class="logo"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></i>SecondSense</div>
+ <div class="row"><button class="btn" data-go="home" aria-label="Home">Home</button><button class="btn" data-go="app" aria-label="Open dashboard">Dashboard</button><button class="btn" data-go="settings" aria-label="Open settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="sr">Settings</span></button></div>
+</nav>
+
+<main id="main">
+<!-- HOME -->
+<section id="home" class="view on" aria-label="Home">
+ <div class="hero">
+  <div class="tag">See Beyond Sight.</div>
+  <h1>Explore the World Beyond Sight.</h1>
+  <p>SecondSense turns your smartphone camera into a second sense. It identifies nearby objects and tells you where they are with spoken descriptions and vibration alerts, so you can understand your surroundings beyond the reach of a cane.</p>
+  <div class="row"><button class="btn pri" data-go="app">Start Exploring</button><button class="btn" id="howBtn">How It Works</button></div>
+ </div>
+ <div class="grid">
+  <div class="card"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg><h3>Smart Object Detection</h3><p>Detect nearby objects and environmental obstacles using the smartphone camera.</p></div>
+  <div class="card"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><h3>Voice Assistance</h3><p>Describe detected objects and surroundings through clear spoken instructions.</p></div>
+  <div class="card"><svg viewBox="0 0 24 24"><path d="m2 8 2 4-2 4M22 8l-2 4 2 4"/><rect x="7" y="4" width="10" height="16" rx="2"/></svg><h3>Haptic Alerts</h3><p>Provide vibration notifications when potential obstacles are detected.</p></div>
+ </div>
+ <h2 id="how">How It Works</h2>
+ <ol class="card"><li>Open SecondSense.</li><li>Activate the camera.</li><li>Let AI analyze the surroundings.</li><li>Receive voice descriptions and vibration alerts.</li></ol>
+ <div class="card privacy"><h3>Offline-first privacy</h3><p>Your surroundings stay private. Processing is performed on your device whenever supported.</p></div>
+ <p class="note"><b>Limitations:</b> SecondSense is a prototype. It is not a replacement for a white cane, guide dog or human assistance, cannot measure distance, and cannot guarantee it will detect every obstacle. Vibrations are supplementary notifications, not collision warnings.</p>
+</section>
+
+<!-- DASHBOARD -->
+<section id="app" class="view" aria-label="Dashboard">
+ <button class="btn pri big" id="startBtn" aria-label="Start detection">Start Detection</button>
+ <div class="cam" id="cam" style="margin-top:1rem"><video id="vid" playsinline muted aria-label="Camera preview"></video><div id="boxes"></div><div class="ph" id="ph">Camera preview appears here after you start.</div><div class="sim" id="simTag" hidden>DEMO MODE – sample data, not your camera</div></div>
+ <div class="live" id="live" role="status" aria-live="polite">Ready. Say "start detection" or press the button.</div>
+ <div class="row" style="margin:.5rem 0">
+  <button class="btn" id="descBtn">Describe Surroundings</button>
+  <button class="btn" id="repBtn">Repeat</button>
+  <button class="btn" id="muteBtn" aria-pressed="false">Mute</button>
+  <button class="btn" id="demoBtn">Demo Mode</button>
+  <button class="btn" id="swBtn" hidden aria-label="Switch camera">Switch Camera</button>
+  <button class="btn" id="micBtn" aria-pressed="false">Voice Commands: Off</button>
+ </div>
+ <div class="stat">
+  <div class="pill"><span class="dot" id="dCam"></span><div><b>Camera</b><span id="sCam">Off</span></div></div>
+  <div class="pill"><span class="dot" id="dDet"></span><div><b>Detection</b><span id="sDet">Idle</span></div></div>
+  <div class="pill"><span class="dot" id="dAud"></span><div><b>Audio</b><span id="sAud"></span></div></div>
+  <div class="pill"><span class="dot" id="dHap"></span><div><b>Haptics</b><span id="sHap"></span></div></div>
+  <div class="pill"><span class="dot" id="dNet"></span><div><b>Network</b><span id="sNet"></span></div></div>
+ </div>
+ <div class="card"><h3>Emergency help</h3><p>SecondSense cannot call for help. In an emergency call your local emergency number (India 112, Nepal 100 police / 102 ambulance), or ask a person nearby. Keep your cane or guide with you.</p></div>
+ <h2>Recent announcements</h2><ul id="log"></ul>
+ <p class="note" id="modelNote">Model status: not loaded yet.</p>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="view" aria-label="Accessibility settings">
+ <h2>Accessibility settings</h2>
+ <div class="card">
+  <label class="set">Large text mode<input type="checkbox" data-k="large"></label>
+  <label class="set">High contrast mode<input type="checkbox" data-k="hc"></label>
+  <label class="set">Voice guidance<input type="checkbox" data-k="voice"></label>
+  <label class="set">Haptic feedback<input type="checkbox" data-k="haptic"></label>
+  <label class="set">Simplified interface<input type="checkbox" data-k="simple"></label>
+  <label class="set">Speech speed<input type="range" min="0.6" max="1.8" step="0.1" data-k="rate"></label>
+  <label class="set">Volume<input type="range" min="0.1" max="1" step="0.1" data-k="vol"></label>
+  <label class="set">Language (voice and recognition)<select data-k="lang"><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="en-IN">English (India)</option><option value="hi-IN">हिन्दी</option></select></label>
+ </div>
+ <div class="row" style="margin-top:1rem"><button class="btn" id="testBtn">Test voice and vibration</button><button class="btn danger" id="resetBtn">Reset settings</button></div>
+ <p class="note">Settings are stored only on this device. Camera frames are processed locally and never uploaded or saved. Spoken phrases are in English; the language setting changes the voice and recognition language where your device supports it.</p>
+</section>
+</main>
+<footer>SecondSense | Developed by Team Chole Bhature | iQOO Hackathon.</footer>
+</div>
+
+<script src="vendor/tf.min.js"></script>
+<script src="vendor/coco-ssd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const DEF={large:false,hc:false,voice:true,haptic:true,simple:false,rate:1,vol:1,lang:"en-US"};
+let S={...DEF};
+try{Object.assign(S,JSON.parse(localStorage.getItem("ss-settings")||"{}"))}catch(e){}
+const st={run:false,sim:false,muted:false,model:null,stream:null,timer:null,seen:{},last:"",dets:[],listen:false,rec:null,simI:0,facing:"environment",busy:false,interval:500,modelErr:""};
+
+/* ---------- settings ---------- */
+function save(){try{localStorage.setItem("ss-settings",JSON.stringify(S))}catch(e){}}
+function applySettings(){
+ document.documentElement.classList.toggle("large",S.large);
+ document.documentElement.classList.toggle("hc",S.hc);
+ document.querySelectorAll("[data-k]").forEach(el=>{const k=el.dataset.k;if(el.type==="checkbox")el.checked=S[k];else el.value=S[k]});
+ ["descBtn","repBtn","demoBtn","micBtn"].forEach(i=>$(i).style.display=S.simple?"none":"");
+ $("sAud").textContent=!S.voice?"Off":st.muted?"Muted":"On";$("dAud").className="dot "+(S.voice&&!st.muted?"on":"off");
+ const hv=!!navigator.vibrate;$("sHap").textContent=!hv?"Unsupported":S.haptic?"On":"Off";$("dHap").className="dot "+(hv&&S.haptic?"on":"off");
+}
+document.querySelectorAll("[data-k]").forEach(el=>el.addEventListener("change",()=>{const k=el.dataset.k;S[k]=el.type==="checkbox"?el.checked:(el.type==="range"?+el.value:el.value);save();applySettings();if(k==="lang"&&st.rec)st.rec.lang=S.lang;}));
+$("resetBtn").onclick=()=>{S={...DEF};save();applySettings();say("Settings reset.",true)};
+$("testBtn").onclick=()=>{say("This is a test of the voice guidance.",true);buzz("short")};
+
+/* ---------- speech + haptics ---------- */
+function say(t,force){
+ st.last=t;$("live").textContent=t;
+ const li=document.createElement("li");li.textContent=new Date().toLocaleTimeString()+" – "+t;$("log").prepend(li);while($("log").children.length>20)$("log").lastChild.remove();
+ if(!S.voice||st.muted||!("speechSynthesis" in window))return;
+ try{if(force)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=S.rate;u.volume=S.vol;u.lang=S.lang;speechSynthesis.speak(u)}catch(e){}
+}
+const PAT={short:[80],double:[120,80,120],long:[500]};
+function buzz(k){if(S.haptic&&navigator.vibrate)try{navigator.vibrate(PAT[k])}catch(e){}}
+
+/* ---------- navigation ---------- */
+function go(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id===id));try{location.hash=id}catch(e){}window.scrollTo(0,0)}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+$("howBtn").onclick=()=>$("how").scrollIntoView({behavior:"smooth"});
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(["home","app","settings"].includes(h))go(h)});
+
+/* ---------- network ---------- */
+function net(){const on=navigator.onLine;$("sNet").textContent=on?"Online":"Offline";$("dNet").className="dot "+(on?"on":"off")}
+addEventListener("online",net);addEventListener("offline",()=>{net();say("You are offline. Detection continues on this device if the model is loaded.")});net();
+
+/* ---------- model (local files, cached in IndexedDB + service worker) ---------- */
+const MODEL_URL="./model/model.json",IDB="indexeddb://secondsense-coco";
+const setNote=t=>$("modelNote").textContent="Model status: "+t;
+async function loadModel(){
+ if(st.model)return true;
+ if(!window.tf||!window.cocoSsd){st.modelErr="The AI libraries are missing. Run setup.sh once (see README), then reload.";setNote(st.modelErr);return false}
+ try{
+  setNote("loading on-device AI model…");
+  let url=IDB,cached=false;
+  try{cached=!!(await tf.io.listModels())[IDB]}catch(e){}
+  if(!cached){
+   const gm=await tf.loadGraphModel(MODEL_URL);
+   try{await gm.save(IDB)}catch(e){url=MODEL_URL}
+   gm.dispose();
+  }
+  st.model=await cocoSsd.load({modelUrl:url});
+  setNote("COCO-SSD (lite MobileNet v2) loaded. Detection runs on this device"+(url===IDB?" and the model is cached for offline use.":"."));
+  return true;
+ }catch(e){
+  st.modelErr=navigator.onLine?"The model files were not found in ./model. Run setup.sh once (see README), then reload.":"The AI model has not been downloaded yet. An initial internet connection is required to download it.";
+  setNote(st.modelErr);return false;
+ }
+}
+
+/* ---------- detection ---------- */
+const FRIENDLY={"tv":"television","cell phone":"phone","dining table":"table","couch":"sofa","potted plant":"plant","backpack":"bag","handbag":"bag","suitcase":"bag"};
+const VEH=["car","truck","bus","motorcycle","bicycle","train"];
+const INDOOR=["chair","couch","dining table","bed","tv","laptop","toilet","refrigerator","oven","sink"];
+const nm=c=>FRIENDLY[c]||c;
+function pos(cx,w){const r=cx/w;return r<.33?"left":r>.66?"right":"center"}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const NUMW=["","one","two","three","four","five","several"];
+function plural(c,n){if(n<2)return nm(c);if(c==="person")return"people";if(c==="bus")return"buses";if(c==="knife")return"knives";return nm(c)+"s"}
+function phrase(g){const w=g.pos==="center"?"ahead":"on your "+g.pos;
+ return g.n>1?`${cap(NUMW[Math.min(g.n,6)])} ${plural(g.cls,g.n)} detected ${w}.`:`${cap(nm(g.cls))} detected ${w}.`}
+const prio=g=>(VEH.includes(g.cls)?3:g.cls==="person"?2:1)+(g.pos==="center"?2:0);
+function group(dets){const m={};dets.forEach(d=>{const k=d.cls+"|"+d.pos;(m[k]=m[k]||{cls:d.cls,pos:d.pos,n:0}).n++});return Object.values(m)}
+
+function process(dets){
+ st.dets=dets;draw(dets);
+ const now=Date.now(),fresh=[];
+ group(dets).forEach(g=>{const k=g.cls+"|"+g.pos,p=st.seen[k],live=p&&now-p.t<=8000;
+  if(!live||g.n>p.n)fresh.push(g);
+  st.seen[k]={n:live?Math.max(g.n,p.n):g.n,t:now}});
+ if(!fresh.length)return;
+ fresh.sort((x,y)=>prio(y)-prio(x));
+ const pre=st.sim?"Demo. ":"";
+ if(fresh.length>3){say(pre+"Multiple objects detected nearby.");buzz("double");return}
+ say(pre+fresh.slice(0,2).map(phrase).join(" "));
+ buzz(fresh.some(g=>g.pos==="center"&&(g.cls==="person"||VEH.includes(g.cls)))?"double":"short");
+}
+function draw(dets){const b=$("boxes");b.innerHTML="";
+ dets.forEach(d=>{const e=document.createElement("div");e.className="box";e.style.cssText=`left:${d.x*100}%;top:${d.y*100}%;width:${d.w*100}%;height:${d.h*100}%`;e.innerHTML=`<span>${nm(d.cls)} ${Math.round(d.score*100)}% · ${d.pos}</span>`;b.appendChild(e)})}
+
+/* real inference loop: one call at a time, throttled, paused when tab hidden */
+async function loop(){
+ if(!st.run||st.sim)return;
+ const v=$("vid");
+ if(!st.busy&&st.model&&v.readyState>=2&&v.videoWidth&&!document.hidden){
+  st.busy=true;
+  try{
+   const r=await st.model.detect(v,10,0.5);
+   if(st.run&&!st.sim){
+    process(r.filter(p=>p.score>=.5).map(p=>({cls:p.class,score:p.score,pos:pos(p.bbox[0]+p.bbox[2]/2,v.videoWidth),x:p.bbox[0]/v.videoWidth,y:p.bbox[1]/v.videoHeight,w:p.bbox[2]/v.videoWidth,h:p.bbox[3]/v.videoHeight,t:Date.now()})));
+    $("sDet").textContent="Detecting on-device · "+r.length+" object"+(r.length===1?"":"s");
+   }
+  }catch(e){}finally{st.busy=false}
+ }
+ st.timer=setTimeout(loop,st.interval);
+}
+
+/* ---------- camera ---------- */
+function setCam(t,on){$("sCam").textContent=t;$("dCam").className="dot"+(on?" on":"")}
+function closeStream(){if(st.stream){st.stream.getTracks().forEach(t=>t.stop());st.stream=null}const v=$("vid");try{v.pause()}catch(e){}v.srcObject=null}
+async function openCam(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw{name:"NoAPI"};
+ closeStream();
+ st.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:st.facing},width:{ideal:640},height:{ideal:480}},audio:false});
+ const v=$("vid");v.srcObject=st.stream;await v.play();
+ if(!v.videoWidth)await new Promise(r=>v.addEventListener("loadedmetadata",r,{once:true}));
+ $("cam").style.aspectRatio=v.videoWidth+"/"+v.videoHeight;$("ph").hidden=true;
+ const t=st.stream.getVideoTracks()[0];setCam("Active – "+(t&&t.label||"camera"),true);
+ try{const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==="videoinput");$("swBtn").hidden=d.length<2}catch(e){}
+}
+function camErr(e){const n=e&&e.name;
+ if(n==="NotAllowedError"||n==="PermissionDeniedError")return"Camera permission was denied. Allow camera access in your browser's site settings, then press Start Detection again.";
+ if(n==="NotFoundError"||n==="OverconstrainedError")return"No camera was found on this device.";
+ if(n==="NotReadableError")return"The camera is in use by another app. Close it and try again.";
+ if(n==="NoAPI"||n==="SecurityError")return"Camera access needs a secure page. Open this app over HTTPS or on localhost.";
+ return"The camera could not be started"+(n?" ("+n+")":"")+".";
+}
+function setBtn(run){const b=$("startBtn");b.textContent=run?"Stop Detection":"Start Detection";b.classList.toggle("danger",run);b.classList.toggle("pri",!run);b.setAttribute("aria-label",run?"Stop detection":"Start detection")}
+function reset(){st.run=false;st.sim=false;st.busy=false;clearTimeout(st.timer);closeStream();$("boxes").innerHTML="";$("simTag").hidden=true;$("ph").hidden=false;$("ph").textContent="Camera is off.";$("swBtn").hidden=true;setBtn(false);$("dDet").className="dot"}
+function fail(msg){reset();$("sDet").textContent="Not running";setCam("Off – error");say(msg,true);buzz("long")}
+
+async function startReal(){
+ if(st.run)return;
+ st.run=true;st.sim=false;st.seen={};st.dets=[];setBtn(true);
+ $("sDet").textContent="Waiting for camera";$("dDet").className="dot off";
+ setCam("Requesting permission…");say("Requesting camera. SecondSense is an aid only. Keep your cane or guide with you.",true);
+ try{await openCam()}catch(e){return fail(camErr(e))}
+ if(!st.run)return closeStream();
+ $("sDet").textContent="Loading AI model…";
+ if(!(await loadModel()))return fail(st.modelErr);
+ if(!st.run)return;
+ $("dDet").className="dot on";$("sDet").textContent="Detecting on-device";say("Camera active. Detection started.");loop();
+}
+$("swBtn").onclick=async()=>{
+ if(!st.run||st.sim)return;
+ const prev=st.facing;st.facing=prev==="environment"?"user":"environment";
+ try{await openCam();say(st.facing==="environment"?"Rear camera.":"Front camera.",true)}
+ catch(e){st.facing=prev;try{await openCam()}catch(_){return fail(camErr(e))}say("Could not switch camera.",true)}
+};
+function stop(){
+ if(!st.run){say("Detection is not running.",true);return}
+ reset();setCam("Off");$("sDet").textContent="Idle";buzz("long");say("Detection stopped. Camera off.",true);
+}
+$("startBtn").onclick=()=>st.run?stop():startReal();
+
+/* ---------- DEMO MODE: separate from real detection, always labelled, never uses the camera ---------- */
+const DEMO=[[["person","left",.9],["chair","center",.8]],[["car","right",.92]],[["dog","left",.7],["bicycle","center",.81]]];
+function demoTick(){
+ if(!st.run||!st.sim)return;
+ const X={left:.05,center:.35,right:.65};
+ process(DEMO[st.simI++%DEMO.length].map(([c,p,s])=>({cls:c,pos:p,score:s,x:X[p],y:.3,w:.28,h:.4,t:Date.now()})));
+ st.timer=setTimeout(demoTick,4500);
+}
+$("demoBtn").onclick=()=>{
+ if(st.run)reset();
+ st.run=true;st.sim=true;st.seen={};setBtn(true);
+ $("simTag").hidden=false;$("ph").hidden=false;$("ph").textContent="DEMO MODE – no camera in use";setCam("Not used (demo mode)");
+ $("sDet").textContent="DEMO MODE";$("dDet").className="dot off";
+ say("Demo mode. These are sample detections, not your camera.",true);demoTick();
+};
+
+/* ---------- describe surroundings ---------- */
+function describe(){
+ if(!st.run||(st.sim&&false)){say("Start detection first, then I can describe your surroundings.",true);return}
+ const d=st.dets;
+ if(!d.length){say((st.sim?"Simulated. ":"")+"No known objects are detected right now. That does not mean the way is clear.",true);return}
+ const groups={};d.forEach(o=>{(groups[o.pos]=groups[o.pos]||{});groups[o.pos][o.cls]=(groups[o.pos][o.cls]||0)+1});
+ const num=["","a","two","three","four","five"];
+ const where={center:"in front of you",left:"on your left",right:"on your right"};
+ const parts=["center","left","right"].filter(p=>groups[p]).map(p=>{
+  const items=Object.entries(groups[p]).map(([c,n])=>n===1?`${/^[aeiou]/.test(nm(c))?"an":"a"} ${nm(c)}`:`${num[Math.min(n,5)]} ${nm(c)}s`);
+  return `${items.join(" and ")} ${items.length>1||/ s$|s$/.test(items[0])&&groups[p]?"are":"is"} detected ${where[p]}.`});
+ const indoor=d.some(o=>INDOOR.includes(o.cls))?"You may be indoors. ":"";
+ say((st.sim?"Simulated. ":"")+indoor+parts.join(" "),true);
+}
+$("descBtn").onclick=describe;
+$("repBtn").onclick=()=>st.last?say(st.last,true):say("Nothing to repeat yet.",true);
+$("muteBtn").onclick=()=>{st.muted=!st.muted;if(st.muted&&"speechSynthesis" in window)speechSynthesis.cancel();$("muteBtn").textContent=st.muted?"Unmute":"Mute";$("muteBtn").setAttribute("aria-pressed",st.muted);applySettings();$("live").textContent=st.muted?"Audio muted.":"Audio on."};
+
+/* ---------- voice commands ---------- */
+function help(){say("You can say: start detection, stop detection, describe surroundings, repeat, mute, or help.",true)}
+function command(t){
+ t=t.toLowerCase();
+ if(t.includes("stop"))stop();
+ else if(t.includes("start"))go("app"),start(false);
+ else if(t.includes("describe"))describe();
+ else if(t.includes("repeat"))$("repBtn").click();
+ else if(t.includes("help"))help();
+ else if(t.includes("mute"))$("muteBtn").click();
+}
+$("micBtn").onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){say("Voice commands are not supported in this browser. Chrome on Android supports them.",true);return}
+ if(st.listen){st.listen=false;try{st.rec.stop()}catch(e){}$("micBtn").textContent="Voice Commands: Off";$("micBtn").setAttribute("aria-pressed","false");return}
+ const r=new SR();r.continuous=true;r.interimResults=false;r.lang=S.lang;
+ r.onresult=e=>command(e.results[e.results.length-1][0].transcript);
+ r.onend=()=>{if(st.listen)try{r.start()}catch(e){}};
+ r.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){st.listen=false;$("micBtn").textContent="Voice Commands: Off";say("Microphone permission was denied, or speech recognition is blocked here. Some browsers send audio to an online service, so it may need internet.")}};
+ try{r.start();st.rec=r;st.listen=true;$("micBtn").textContent="Voice Commands: On";$("micBtn").setAttribute("aria-pressed","true");say("Voice commands on. Say help for options.",true)}catch(e){}
+};
+
+applySettings();
+const h0=location.hash.slice(1);if(["app","settings"].includes(h0))go(h0);
+if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* Pre-load model quietly so detection starts faster and can work offline when cached */
+setTimeout(()=>{if(navigator.onLine)loadModel()},1500);
+</script>
+</body>
+</html>
